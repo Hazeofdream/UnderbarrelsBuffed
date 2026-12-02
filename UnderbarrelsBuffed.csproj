@@ -1,28 +1,38 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project>
+  <!-- Redirect bin/obj out of the project folder. Must be set before the SDK props are imported. -->
+  <PropertyGroup>
+    <BuildScratchDir>$([System.IO.Path]::GetTempPath())SPTBuild\$(MSBuildProjectName)\</BuildScratchDir>
+    <BaseIntermediateOutputPath>$(BuildScratchDir)obj\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(BuildScratchDir)bin\</BaseOutputPath>
+  </PropertyGroup>
+
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+
   <PropertyGroup>
     <Version>1.0</Version>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
-	<ItemGroup>
-        <PackageReference Include="SPTarkov.Common" Version="4.0.5" />
-        <PackageReference Include="SPTarkov.DI" Version="4.0.5" />
-        <PackageReference Include="SPTarkov.Server.Core" Version="4.0.5" />
-    </ItemGroup>
-	<PropertyGroup>
-        <DistDir>dist</DistDir>
-        <DirToZip>$(DistDir)\$(AssemblyName)</DirToZip>
-		<TarkovDir Condition=" '$(TarkovDir)' == '' ">C:\Users\Haze_of_dream\AppData\Roaming\SPT 4</TarkovDir>
-		<ModOutputDir>$(TarkovDir)\SPT\user\mods\$(AssemblyName)</ModOutputDir>
-    </PropertyGroup>
-    <Target Name="Zip" AfterTargets="AfterBuild">
-		<RemoveDir Directories="$(ModOutputDir)" />
-		<MakeDir Directories="$(ModOutputDir)" />
-		<Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModOutputDir)" />
-		
-        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(DirToZip)\SPT\user\mods\$(AssemblyName)" />
-        <ZipDirectory SourceDirectory="$(DirToZip)" DestinationFile="$(DistDir)\$(MSBuildProjectName)-$(Version).zip" Overwrite="true" />
-        <RemoveDir Directories="$(DirToZip)" />
-    </Target>
+
+  <ItemGroup>
+    <PackageReference Include="SPTarkov.Common" Version="4.1.2" />
+    <PackageReference Include="SPTarkov.DI" Version="4.1.2" />
+    <PackageReference Include="SPTarkov.Server.Core" Version="4.1.2" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <DistDir>$(MSBuildProjectDirectory)\compiled</DistDir>
+    <ZipStagingDir>$(BuildScratchDir)zip</ZipStagingDir>
+  </PropertyGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+
+  <Target Name="ZipMod" AfterTargets="Build">
+    <RemoveDir Directories="$(ZipStagingDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ZipStagingDir)\SPT_Runtime\user\mods" />
+    <MakeDir Directories="$(DistDir)" />
+    <ZipDirectory SourceDirectory="$(ZipStagingDir)" DestinationFile="$(DistDir)\$(MSBuildProjectName)-$(Version).zip" Overwrite="true" />
+    <RemoveDir Directories="$(ZipStagingDir)" />
+  </Target>
 </Project>
