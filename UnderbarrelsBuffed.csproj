@@ -9,16 +9,23 @@
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
 
   <PropertyGroup>
-    <Version>1.0</Version>
+    <Version>1.1.0</Version>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <!-- SPT 5.0 packages are not on NuGet, so build against the DLLs of a local SPT 5 install.
+       Override with: dotnet build -p:SptRuntimeDir=<path to SPT_Runtime> -->
+  <PropertyGroup>
+    <SptRuntimeDir Condition="'$(SptRuntimeDir)' == ''">$(APPDATA)\SPT 5\SPT_Runtime</SptRuntimeDir>
+  </PropertyGroup>
+
   <ItemGroup>
-    <PackageReference Include="SPTarkov.Common" Version="4.1.2" />
-    <PackageReference Include="SPTarkov.DI" Version="4.1.2" />
-    <PackageReference Include="SPTarkov.Server.Core" Version="4.1.2" />
+    <Reference Include="SPTarkov.Common" HintPath="$(SptRuntimeDir)\SPTarkov.Common.dll" Private="false" />
+    <Reference Include="SPTarkov.DI" HintPath="$(SptRuntimeDir)\SPTarkov.DI.dll" Private="false" />
+    <Reference Include="SPTarkov.Server.Core" HintPath="$(SptRuntimeDir)\SPTarkov.Server.Core.dll" Private="false" />
+    <Reference Include="SemanticVersioning" HintPath="$(SptRuntimeDir)\SemanticVersioning.dll" Private="false" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -30,7 +37,7 @@
 
   <Target Name="ZipMod" AfterTargets="Build">
     <RemoveDir Directories="$(ZipStagingDir)" />
-    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ZipStagingDir)\SPT_Runtime\user\mods" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ZipStagingDir)\SPT_Runtime\user\mods\UnderbarrelsBuffed" />
     <MakeDir Directories="$(DistDir)" />
     <ZipDirectory SourceDirectory="$(ZipStagingDir)" DestinationFile="$(DistDir)\$(MSBuildProjectName)-$(Version).zip" Overwrite="true" />
     <RemoveDir Directories="$(ZipStagingDir)" />
